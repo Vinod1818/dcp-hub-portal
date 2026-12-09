@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DCP Request Hub — DCP SRE</title>
+<title>CRQ Companion — DCP SRE</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
@@ -137,6 +137,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;displa
 .ev-add-btn{padding:8px 16px;border-radius:10px;border:2px solid var(--blue);background:var(--blue-xl);color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .25s}
 .ev-add-btn:hover{background:var(--blue);color:#fff;transform:translateY(-1px);box-shadow:0 2px 8px rgba(37,99,235,.2)}
 .ev-status{font-size:20px;flex-shrink:0}
+textarea.ev-input{resize:vertical;min-height:72px;width:100%;font-family:inherit;line-height:1.5}
+.wo-row{display:flex;flex-direction:column;gap:7px;padding:14px 18px;margin:8px 0;border-radius:12px;background:#fff;border:2px solid var(--border);transition:all .3s;box-shadow:0 1px 3px rgba(0,0,0,.02)}
+.wo-row:hover{box-shadow:var(--shadow);border-color:#cbd5e1}
+.wo-row.wo-filled{border-color:var(--green);background:linear-gradient(135deg,#fff,var(--green-xl))}
+.wo-q{font-size:12px;font-weight:700;color:var(--ink);line-height:1.5}
+.wo-q .wo-req{color:var(--red);margin-left:2px}
+.wo-na-wrap{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;font-weight:600;color:var(--soft);cursor:pointer}
+.wo-na-wrap input{accent-color:var(--blue)}
 
 /* Sub-question */
 .sub-q{margin:10px 0 0;padding:16px 20px;background:linear-gradient(135deg,var(--blue-xl),#fff);border-radius:12px;border-left:4px solid var(--blue);font-size:12px;box-shadow:0 1px 6px rgba(0,0,0,.03)}
@@ -365,14 +373,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;displa
 <div class="topbar">
   <div class="topbar-logo">
     <div style="display:flex"><div class="mc-c r"></div><div class="mc-c o"></div></div>
-    <div><div class="topbar-title">DCP Request Hub</div><div class="topbar-sub">Your One-Stop Request Portal</div></div>
+    <div><div class="topbar-title">CRQ Companion</div><div class="topbar-sub">DCP SRE</div></div>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" onclick="switchTab('crq')">New CRQ</div>
     <div class="nav-tab" onclick="switchTab('workflow')">Our Workflow</div>
     <div class="nav-tab" onclick="switchTab('team')">Our Team</div>
   </div>
-  <div class="topbar-badge">DCP SRE</div>
+  <div class="topbar-badge">v3.0</div>
 </div>
 
 <!-- ==================== PAGE 1: NEW CRQ ==================== -->
@@ -712,7 +720,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;displa
   </div>
 </div>
 
-<div class="footer">&copy; DCP SRE &middot; DCP Request Hub &middot; <span>Mastercard</span> Internal Use Only</div>
+<div class="footer">&copy; DCP SRE &middot; CRQ Companion v3 &middot; <span>Mastercard</span> Internal Use Only</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -752,12 +760,68 @@ function selectDAB(t,el){STATE.subCategory=t;clearSelected(el);STATE.resources=t
 function selectSchemaType(t,el){STATE.subCategory=t;clearSelected(el);if(t==='existing'){document.getElementById('step4-body').innerHTML='<p style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">Select objects to create (multi-select):</p><div class="chk-grid">'+SF_EXISTING_SCHEMA.map(o=>'<div class="chk-item" onclick="toggleResource(this,\''+o+'\')"><div class="chk-box">&#10003;</div>'+o+'</div>').join('')+'</div><div class="wf-callout wfc-green" style="margin-top:14px"><div class="wfc-icon">&#10003;</div><span>One PR can cover all selected objects</span></div><button class="hdr-btn submit" style="margin-top:16px;background:var(--blue);color:#fff;padding:12px 28px;border-radius:12px" onclick="confirmSFExisting()">Confirm Selection</button>'}else if(t==='new_schema'){STATE.resources=['New Schema PR'];buildEvidenceStep();activateStep(5)}else{STATE.resources=['Outbound / Consumption PR'];buildEvidenceStep();activateStep(5)}}
 function confirmSFExisting(){if(STATE.resources.length===0){showToast('Please select at least one object','t-red');return}buildEvidenceStep();activateStep(5)}
 
-function buildEvidenceStep(){const b=document.getElementById('step5-body');let h='<div class="evidence-section" style="margin-top:0"><div class="evidence-title">Provide Evidence for Selected Items</div>';STATE.resources.forEach(r=>{const et=getEvidenceType(r),tag=et==='pr'?'<span class="ev-tag pr">PR Required</span>':'<span class="ev-tag ss">Screenshot</span>',ph=et==='pr'?'Paste PR link...':'Describe screenshot / attach reference...',id='ev-'+r.replace(/[^a-zA-Z0-9]/g,'_');STATE.evidence[r]={type:et,values:[],filled:false};h+='<div class="ev-row" id="row-'+id+'"><span class="ev-label">'+r+'</span>'+tag+'<input class="ev-input" id="'+id+'" placeholder="'+ph+'" oninput="onEvidenceInput(\''+r+'\',\''+id+'\')">'+(et==='pr'?'<button class="ev-add-btn" onclick="addExtraPR(\''+r+'\',\''+id+'\')">+ Add PR</button>':'')+'<span class="ev-status" id="status-'+id+'"></span></div><div id="extra-'+id+'"></div>'});h+='</div>';b.innerHTML=h}
+const DB_WO_QUESTIONS=[
+  {id:'wo_env',q:'Which production environment is this Work Order intended for?',ph:'e.g. MTF or PROD',na:false},
+  {id:'wo_region',q:'Specify the region and workspace name where the change should be implemented.',ph:'e.g. US-EAST-1 / mc_applied_aitech',na:false},
+  {id:'wo_crq',q:'Is this Work Order part of any feature, story, or CRQ? If yes, mention the ID(s).',ph:'e.g. Yes — part of Feature XYZ / CRQ123456, or No',na:false},
+  {id:'wo_tested',q:'Has this change been implemented or tested in any lower environment?',ph:'Yes / No — add details if yes',na:false},
+  {id:'wo_evidence',q:'If yes, provide evidence from NonP (Pull Request / Screenshot along with WO used for NonP).',ph:'Paste NonP PR link / screenshot and NonP WO reference, or N/A',na:true},
+  {id:'wo_what',q:'What is being implemented or modified? (e.g. cluster creation, volume setup, permission grant, etc.)',ph:'Describe the change clearly',na:false},
+  {id:'wo_steps',q:'Provide the detailed implementation steps to be performed.',ph:'Step 1: ...\nStep 2: ...',na:false},
+  {id:'wo_expected',q:'What are the expected results or outputs after implementation?',ph:'e.g. user can query table, cluster is running, volume is visible',na:false},
+  {id:'wo_impact',q:'Are there any scheduled jobs, pipelines, or notebooks that may be affected by this change?',ph:'Yes / No — if yes, list them',na:false},
+  {id:'wo_notes',q:'Are there any specific instructions, prerequisites, or special notes for the implementer?',ph:'Any special instructions, or No',na:false}
+];
+const SF_WO_QUESTIONS=[
+  {id:'wo_env',q:'Which production environment is this Work Order intended for?',ph:'e.g. MTF or PROD',na:false},
+  {id:'wo_sf_account',q:'Specify the Snowflake account name and region where the change should be implemented.',ph:'e.g. mastercard.us-east-1',na:false},
+  {id:'wo_crq',q:'Is this Work Order part of any feature, story, or CRQ? If yes, mention the ID(s).',ph:'e.g. Yes — CRQ123456, or No',na:false},
+  {id:'wo_tested',q:'Has this change been implemented or tested in any lower environment?',ph:'Yes / No — add details if yes',na:false},
+  {id:'wo_evidence',q:'If yes, provide evidence from NonP (Pull Request / Screenshot along with WO used for NonP).',ph:'Paste NonP PR link / screenshot and NonP WO reference, or N/A',na:true},
+  {id:'wo_what',q:'What is being implemented or modified? (e.g. warehouse creation, role grant, stage setup, file format creation, task scheduling, etc.)',ph:'Describe the change clearly',na:false},
+  {id:'wo_steps',q:'Provide the detailed implementation steps to be performed.',ph:'Step 1: ...\nStep 2: ...',na:false},
+  {id:'wo_expected',q:'What are the expected results or outputs after implementation? (e.g. warehouse available, user granted access, task created, data loaded, etc.)',ph:'Describe expected outcome',na:false},
+  {id:'wo_impact',q:'Are there any existing objects, scheduled tasks, or jobs that may be affected by this change?',ph:'Yes / No — if yes, list them',na:false},
+  {id:'wo_notes',q:'Are there any specific instructions, prerequisites, or special notes for the implementer?',ph:'Any special instructions, or No',na:false}
+];
+STATE.woAnswers={};
+function buildEvidenceStep(){
+  const b=document.getElementById('step5-body');
+  const qs=STATE.platform==='databricks'?DB_WO_QUESTIONS:SF_WO_QUESTIONS;
+  STATE.woAnswers={};
+  let h='<div class="evidence-section" style="margin-top:0;border-color:var(--purple);border-width:2px">';
+  h+='<div class="evidence-title" style="color:var(--purple-d)">&#128203; Work Order Details</div>';
+  h+='<div style="display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:12px;background:linear-gradient(135deg,#fffbeb,#fff);border:2px solid #fde68a;margin-bottom:14px">';
+  h+='<span style="font-size:20px;flex-shrink:0">&#9888;&#65039;</span>';
+  h+='<div><p style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:4px">IMPORTANT — NonP Validation Required</p>';
+  h+='<p style="font-size:12px;color:#78350f;line-height:1.7;font-weight:500">Production changes will only be implemented if the same change has already been <strong>tested and validated in the Non-Production (NonP) environment</strong>. Evidence from NonP (Pull Request and/or Screenshot, along with the NonP Work Order reference) is mandatory before any Production implementation can proceed.</p></div>';
+  h+='</div>';
+  h+='<p style="font-size:12px;color:var(--soft);margin-bottom:12px;font-weight:500">Answer the questions below — these go directly into the Work Order for the implementation team.</p>';
+  qs.forEach((q,i)=>{
+    const isMulti=q.id==='wo_steps';
+    const inp=isMulti
+      ?'<textarea class="ev-input" id="'+q.id+'" placeholder="'+q.ph+'" oninput="onWOInput(\''+q.id+'\',this)"></textarea>'
+      :'<input class="ev-input" id="'+q.id+'" placeholder="'+q.ph+'" oninput="onWOInput(\''+q.id+'\',this)">';
+    h+='<div class="wo-row" id="wo-row-'+q.id+'">';
+    h+='<span class="wo-q">Q'+(i+1)+'. '+q.q+'<span class="wo-req">*</span></span>';
+    h+=inp;
+    if(q.na)h+='<label class="wo-na-wrap"><input type="checkbox" id="na-'+q.id+'" onchange="onWONA(\''+q.id+'\',this.checked)"> Mark as N/A</label>';
+    h+='</div>';
+    STATE.woAnswers[q.id]='';
+  });
+  h+='</div>';
+  h+='<div class="evidence-section" style="margin-top:16px"><div class="evidence-title">Provide Evidence for Selected Items</div>';
+  STATE.resources.forEach(r=>{const et=getEvidenceType(r),tag=et==='pr'?'<span class="ev-tag pr">PR Required</span>':'<span class="ev-tag ss">Screenshot</span>',ph=et==='pr'?'Paste PR link...':'Describe screenshot / attach reference...',id='ev-'+r.replace(/[^a-zA-Z0-9]/g,'_');STATE.evidence[r]={type:et,values:[],filled:false};h+='<div class="ev-row" id="row-'+id+'"><span class="ev-label">'+r+'</span>'+tag+'<input class="ev-input" id="'+id+'" placeholder="'+ph+'" oninput="onEvidenceInput(\''+r+'\',\''+id+'\')">'+(et==='pr'?'<button class="ev-add-btn" onclick="addExtraPR(\''+r+'\',\''+id+'\')">+ Add PR</button>':'')+'<span class="ev-status" id="status-'+id+'"></span></div><div id="extra-'+id+'"></div>'});
+  h+='</div>';
+  b.innerHTML=h;
+}
+function onWOInput(id,el){const v=el.value.trim();STATE.woAnswers[id]=v;const row=document.getElementById('wo-row-'+id);if(v.length>0)row.classList.add('wo-filled');else row.classList.remove('wo-filled');checkAllFilled()}
+function onWONA(id,checked){const el=document.getElementById(id);if(checked){el.value='N/A';el.disabled=true;STATE.woAnswers[id]='N/A';document.getElementById('wo-row-'+id).classList.add('wo-filled')}else{el.value='';el.disabled=false;STATE.woAnswers[id]='';document.getElementById('wo-row-'+id).classList.remove('wo-filled')}checkAllFilled()}
 function getEvidenceType(r){if(['Consumer Context PR','Application PR','New Schema PR','Outbound / Consumption PR','Application Repository PR','Configuration Tracker PR'].includes(r))return'pr';if(r==='CD Manual Screenshots')return'ss';if(SF_EXISTING_SCHEMA.includes(r))return'pr';if(STATE.category==='resource'){const c=DB_RESOURCE_CREATE[r];if(!c)return'pr';if(c.ev==='special_sp')return STATE.subQuestions['Service Principal']&&STATE.subQuestions['Service Principal'].answer==='only_sp'?'ss':'pr';return c.ev}if(STATE.category==='permissions'){const c=DB_PERMISSIONS[r];return c?c.ev:'pr'}return'pr'}
 function onEvidenceInput(r,id){const v=document.getElementById(id).value.trim();STATE.evidence[r].filled=v.length>0;if(v.length>0)STATE.evidence[r].values=[v];const row=document.getElementById('row-'+id),st=document.getElementById('status-'+id),inp=document.getElementById(id);if(v.length>0){row.classList.add('ev-filled');inp.classList.add('filled');st.textContent='\u2705'}else{row.classList.remove('ev-filled');inp.classList.remove('filled');st.textContent=''}updateProgress();checkAllFilled()}
 let extraPRCount={};function addExtraPR(r,id){if(!extraPRCount[r])extraPRCount[r]=0;extraPRCount[r]++;const c=document.getElementById('extra-'+id),nid=id+'_x_'+extraPRCount[r],d=document.createElement('div');d.className='ev-row';d.style.marginLeft='24px';d.innerHTML='<span class="ev-label" style="color:var(--soft);font-size:11px">Additional PR #'+extraPRCount[r]+'</span><span class="ev-tag pr">PR</span><input class="ev-input" id="'+nid+'" placeholder="Paste additional PR link..." oninput="onExtraPRInput(\''+r+'\',\''+nid+'\')">';c.appendChild(d)}
 function onExtraPRInput(r,id){const v=document.getElementById(id).value.trim();if(v&&!STATE.evidence[r].values.includes(v))STATE.evidence[r].values.push(v)}
-function checkAllFilled(){if(Object.values(STATE.evidence).every(e=>e.filled)&&STATE.resources.length>0){buildReviewStep();activateStep(6)}}
+function checkAllFilled(){const evDone=Object.values(STATE.evidence).every(e=>e.filled)&&STATE.resources.length>0;const woDone=Object.values(STATE.woAnswers).every(v=>v.trim().length>0);if(evDone&&woDone){buildReviewStep();activateStep(6);document.getElementById('btn-submit').disabled=false;}}
 
 function buildReviewStep(){const b=document.getElementById('step6-body');let h='<div class="summary-panel"><div class="summary-title">CRQ Summary &mdash; Ready for Review</div>';h+='<div class="sum-section"><h4>Platform & Category</h4><div class="sum-row"><span class="sum-label">Platform</span><span class="sum-value">'+(STATE.platform==='databricks'?'Databricks':'Snowflake')+'</span></div><div class="sum-row"><span class="sum-label">Category</span><span class="sum-value">'+formatCategory(STATE.category)+'</span></div>';if(STATE.subCategory)h+='<div class="sum-row"><span class="sum-label">Sub-type</span><span class="sum-value">'+STATE.subCategory.replace(/_/g,' ').toUpperCase()+'</span></div>';h+='</div>';
 if(STATE.approvals.datasetOwner)h+='<div class="sum-section"><h4>Approvals</h4><div class="sum-row"><span class="sum-label">Dataset Owner</span><span class="sum-value">'+STATE.approvals.datasetOwner+'</span></div><div class="sum-row"><span class="sum-label">WS Owner</span><span class="sum-value">'+STATE.approvals.wsOwner+'</span></div></div>';
@@ -765,6 +829,7 @@ h+='<div class="sum-section"><h4>Selected Resources</h4>';STATE.resources.forEac
 h+='<div class="sum-section"><h4>Evidence Provided</h4>';STATE.resources.forEach(r=>{const e=STATE.evidence[r];if(e&&e.values.length>0)e.values.forEach((v,i)=>{h+='<div class="sum-row"><span class="sum-label">'+r+(e.values.length>1?' #'+(i+1):'')+'</span><span class="sum-value" style="font-size:11px;word-break:break-all">'+v+'</span></div>'})});h+='</div>';
 const sk=Object.keys(STATE.subQuestions);if(sk.length>0){h+='<div class="sum-section"><h4>Additional Details</h4>';sk.forEach(k=>{const s=STATE.subQuestions[k];h+='<div class="sum-row"><span class="sum-label">'+k+': '+s.question+'</span><span class="sum-value">'+((s.answer||'\u2014')+(s.extLocation?'<br>Loc: '+s.extLocation:'')+(s.storageCredential?'<br>Cred: '+s.storageCredential:''))+'</span></div>'});h+='</div>'}
 if(STATE.clusterExtra)h+='<div class="sum-section"><h4>Cluster Additional</h4><div class="sum-row"><span class="sum-label">Extra resource</span><span class="sum-value">'+STATE.clusterExtra+'</span></div></div>';
+const woQs=STATE.platform==='databricks'?DB_WO_QUESTIONS:SF_WO_QUESTIONS;const woKeys=Object.keys(STATE.woAnswers);if(woKeys.length>0){h+='<div class="sum-section"><h4>Work Order Details</h4>';woQs.forEach((q,i)=>{const ans=STATE.woAnswers[q.id]||'—';h+='<div class="sum-row" style="flex-direction:column;align-items:flex-start;gap:3px"><span class="sum-label" style="font-size:11px">Q'+(i+1)+'. '+q.q+'</span><span class="sum-value" style="text-align:left;max-width:100%;white-space:pre-wrap;font-size:12px">'+ans+'</span></div>'});h+='</div>';}
 h+='</div><div style="display:flex;gap:14px;margin-top:24px"><button class="hdr-btn submit" style="background:linear-gradient(135deg,var(--green-d),var(--green));color:#fff;flex:1;padding:14px;border-radius:14px;font-size:14px" onclick="sendToTeams()">Send to Teams Channel</button><button class="hdr-btn submit" style="background:linear-gradient(135deg,var(--blue-d),var(--blue));color:#fff;flex:1;padding:14px;border-radius:14px;font-size:14px" onclick="sendToEmail()">Send via Email</button></div>';b.innerHTML=h;document.getElementById('btn-submit').disabled=false}
 
 function updateProgress(){let t=5,d=0;if(STATE.platform)d++;if(STATE.onboarded==='yes')d++;if(STATE.category)d++;if(STATE.resources.length>0)d++;const ef=Object.values(STATE.evidence).filter(e=>e.filled).length,et=Object.keys(STATE.evidence).length;if(et>0&&ef===et)d++;const p=Math.round(d/t*100);document.getElementById('prog-fill').style.width=p+'%';document.getElementById('prog-pct').textContent=p+'%'}
@@ -774,10 +839,67 @@ function showToast(m,c){const t=document.getElementById('toast');t.textContent=m
 function saveDraft(){try{localStorage.setItem('crq_draft',JSON.stringify(STATE))}catch(e){}showToast('Draft saved! Come back anytime to continue.','t-blue');STATE.draftSaved=true}
 function loadDraft(){try{const d=localStorage.getItem('crq_draft');if(d){const p=JSON.parse(d);if(p.platform)showToast('Draft found! Resuming previous session.','t-blue')}}catch(e){}}
 function submitCRQ(){if(!Object.values(STATE.evidence).every(e=>e.filled)||STATE.resources.length===0){showToast('Complete all mandatory fields before submitting','t-red');return}buildReviewStep();activateStep(6)}
-function sendToTeams(){showToast('CRQ sent to Teams channel!','t-green');try{localStorage.removeItem('crq_draft')}catch(e){}showSuccessState('Teams Channel')}
-function sendToEmail(){showToast('CRQ sent via email!','t-green');try{localStorage.removeItem('crq_draft')}catch(e){}showSuccessState('Email')}
+function buildEmailBody(){
+  const platform=STATE.platform==='databricks'?'Databricks':'Snowflake';
+  const category=formatCategory(STATE.category);
+  const woQs=STATE.platform==='databricks'?DB_WO_QUESTIONS:SF_WO_QUESTIONS;
+  let body='';
+  body+='Hi Team,%0A%0A';
+  body+='A new CRQ request has been submitted via DCP RequestHub. Please find the details below:%0A%0A';
+  body+='================================================%0A';
+  body+='CRQ REQUEST DETAILS%0A';
+  body+='================================================%0A%0A';
+  body+='PLATFORM: '+platform+'%0A';
+  body+='CATEGORY: '+category+'%0A';
+  if(STATE.subCategory)body+='SUB-TYPE: '+STATE.subCategory.replace(/_/g,' ').toUpperCase()+'%0A';
+  body+='%0A';
+  if(STATE.approvals&&STATE.approvals.datasetOwner){
+    body+='APPROVALS%0A';
+    body+='------------------%0A';
+    body+='Dataset Owner: '+STATE.approvals.datasetOwner+'%0A';
+    body+='WS Owner: '+STATE.approvals.wsOwner+'%0A%0A';
+  }
+  body+='WORK ORDER DETAILS%0A';
+  body+='================================================%0A';
+  woQs.forEach((q,i)=>{
+    const ans=STATE.woAnswers[q.id]||'N/A';
+    body+='Q'+(i+1)+'. '+q.q+'%0A';
+    body+='Ans: '+ans+'%0A%0A';
+  });
+  body+='SELECTED RESOURCES & EVIDENCE%0A';
+  body+='================================================%0A';
+  STATE.resources.forEach(r=>{
+    const ev=STATE.evidence[r]||{};
+    const type=ev.type==='pr'?'PR Required':'Screenshot';
+    const val=(ev.values&&ev.values[0])||'Not provided';
+    body+=r+' ['+type+']%0A';
+    body+='Evidence: '+val+'%0A%0A';
+  });
+  if(STATE.clusterExtra){body+='Additional Note: '+STATE.clusterExtra+'%0A%0A';}
+  body+='================================================%0A';
+  body+='Submitted via DCP RequestHub%0A';
+  body+='Please raise the CRQ accordingly.%0A';
+  body+='================================================';
+  return body;
+}
+function sendToTeams(){
+  const subject='[DCP RequestHub] New CRQ Request — '+(STATE.platform==='databricks'?'Databricks':'Snowflake')+' / '+formatCategory(STATE.category);
+  const body=buildEmailBody();
+  window.location.href='mailto:?subject='+encodeURIComponent(subject.replace(/%20/g,' '))+'&body='+body;
+  showToast('Opening Outlook — fill in your team DL and send!','t-blue');
+  try{localStorage.removeItem('crq_draft')}catch(e){}
+  setTimeout(()=>showSuccessState('Email'),1500);
+}
+function sendToEmail(){
+  const subject='[DCP RequestHub] New CRQ Request — '+(STATE.platform==='databricks'?'Databricks':'Snowflake')+' / '+formatCategory(STATE.category);
+  const body=buildEmailBody();
+  window.location.href='mailto:?subject='+encodeURIComponent(subject.replace(/%20/g,' '))+'&body='+body;
+  showToast('Opening Outlook — fill in your team DL and send!','t-blue');
+  try{localStorage.removeItem('crq_draft')}catch(e){}
+  setTimeout(()=>showSuccessState('Email'),1500);
+}
 function showSuccessState(method){const b=document.getElementById('step6-body');b.innerHTML='<div style="text-align:center;padding:48px 24px"><div style="font-size:56px;margin-bottom:16px">&#9989;</div><div style="font-size:22px;font-weight:900;color:var(--ink);margin-bottom:8px">CRQ Submitted Successfully!</div><p style="font-size:14px;color:var(--soft);margin-bottom:8px">Sent via <strong>'+method+'</strong> &mdash; the DCP SRE team will review your request shortly.</p><p style="font-size:12px;color:var(--muted);margin-bottom:32px">'+formatCategory(STATE.category)+' &bull; '+(STATE.platform==='databricks'?'Databricks':'Snowflake')+' &bull; '+STATE.resources.length+' resource(s)</p><button class="hdr-btn submit" style="background:linear-gradient(135deg,var(--blue-d),var(--blue));color:#fff;padding:14px 40px;border-radius:14px;font-size:15px" onclick="resetCRQ()">Submit Another CRQ</button></div>'}
-function resetCRQ(){STATE.platform=null;STATE.onboarded=null;STATE.category=null;STATE.subCategory=null;STATE.resources=[];STATE.evidence={};STATE.approvals={};STATE.subQuestions={};STATE.clusterExtra='';STATE.draftSaved=false;extraPRCount={};document.getElementById('step-2').querySelector('.step-body').innerHTML='<div class="opt-grid"><div class="opt-btn" onclick="selectOnboarding(\'yes\',this)"><span>Use Case Onboarded</span><span class="opt-sub">Existing registered project</span></div><div class="opt-btn" onclick="selectOnboarding(\'no\',this)"><span>Use Case NOT Onboarded</span><span class="opt-sub">Redirects to intake form</span></div></div>';document.getElementById('step3-body').innerHTML='';document.getElementById('step4-body').innerHTML='';document.getElementById('step5-body').innerHTML='';document.getElementById('step6-body').innerHTML='';document.querySelectorAll('#step-1 .opt-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('btn-draft').disabled=true;document.getElementById('btn-submit').disabled=true;activateStep(1);document.getElementById('prog-fill').style.width='0%';document.getElementById('prog-pct').textContent='0%'}
+function resetCRQ(){STATE.platform=null;STATE.onboarded=null;STATE.category=null;STATE.subCategory=null;STATE.resources=[];STATE.evidence={};STATE.approvals={};STATE.subQuestions={};STATE.clusterExtra='';STATE.draftSaved=false;STATE.woAnswers={};extraPRCount={};document.getElementById('step-2').querySelector('.step-body').innerHTML='<div class="opt-grid"><div class="opt-btn" onclick="selectOnboarding(\'yes\',this)"><span>Use Case Onboarded</span><span class="opt-sub">Existing registered project</span></div><div class="opt-btn" onclick="selectOnboarding(\'no\',this)"><span>Use Case NOT Onboarded</span><span class="opt-sub">Redirects to intake form</span></div></div>';document.getElementById('step3-body').innerHTML='';document.getElementById('step4-body').innerHTML='';document.getElementById('step5-body').innerHTML='';document.getElementById('step6-body').innerHTML='';document.querySelectorAll('#step-1 .opt-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('btn-draft').disabled=true;document.getElementById('btn-submit').disabled=true;activateStep(1);document.getElementById('prog-fill').style.width='0%';document.getElementById('prog-pct').textContent='0%'}
 loadDraft();
 </script>
 </body>

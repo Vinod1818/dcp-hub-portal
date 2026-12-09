@@ -447,7 +447,7 @@ body.dark-mode .sub-q select, body.dark-mode .sub-q input { background:#0f172a; 
 
 @st.cache_resource
 def build_portal():
-    with open("CRQ_Companion_v3.html", "r", encoding="utf-8") as f:
+    with open("DCP_RequestHub.html", "r", encoding="utf-8") as f:
         html_content = f.read()
     html_content = html_content.replace("<body>", "<body>" + LOADER, 1)
     html_content = html_content.replace("</body>", EXTRA + "</body>", 1)
